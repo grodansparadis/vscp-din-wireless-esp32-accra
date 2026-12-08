@@ -1,0 +1,225 @@
+menu "VSCP Accra counter module"
+
+    choice ACCRA_TRANSPORT_DEFAULT
+        prompt "Transport on first start"
+        default ACCRA_TRANSPORT_DEFAULT_CAN
+        help
+            The transport used the first time the module starts (and after the
+            flash is erased). It is saved in page 0 register 98 and can be
+            changed later in that register or by holding the init button for
+            ten seconds.
+
+        config ACCRA_TRANSPORT_DEFAULT_CAN
+            bool "CAN (CAN4VSCP, VSCP Level I)"
+        config ACCRA_TRANSPORT_DEFAULT_WIFI
+            bool "Wi-Fi (VSCP Level II)"
+    endchoice
+
+    config ACCRA_MDF_URL
+        string "MDF URL (max 32 characters, without http://)"
+        default "eurosource.se/accra_esp32_1.xml"
+
+    menu "Board"
+        comment "Defaults: Accra ESP32-C3 board rev A. On the ESP32: free DevKit pins."
+        config ACCRA_CH0_GPIO
+            int "Channel 0 input GPIO"
+            range 0 48
+            default 25 if IDF_TARGET_ESP32
+            default 6
+        config ACCRA_CH1_GPIO
+            int "Channel 1 input GPIO"
+            range 0 48
+            default 26 if IDF_TARGET_ESP32
+            default 5
+        config ACCRA_CH2_GPIO
+            int "Channel 2 input GPIO"
+            range 0 48
+            default 27 if IDF_TARGET_ESP32
+            default 4
+        config ACCRA_CH3_GPIO
+            int "Channel 3 input GPIO"
+            range 0 48
+            default 32 if IDF_TARGET_ESP32
+            default 3
+
+        config ACCRA_COUNT_FALLING_EDGE
+            bool "Count on the falling edge (default is the rising edge)"
+            default n
+            help
+                The CAN4VSCP Accra counts on the rising edge. With an open
+                collector (S0) output and a pull-up the pulse starts with a
+                falling edge; both edges count one pulse each.
+
+        config ACCRA_INPUT_PULLUP
+            bool "Enable the internal pull-up on the inputs"
+            default y
+
+        config ACCRA_STATUS_LED_GPIO
+            int "Status LED GPIO"
+            range 0 48
+            default 2 if IDF_TARGET_ESP32
+            default 7
+
+        config ACCRA_STATUS_LED_ACTIVE_HIGH
+            bool "Status LED is lit when the GPIO is high"
+            default y
+
+        config ACCRA_INIT_BUTTON_GPIO
+            int "Init button GPIO (pressed = low)"
+            range 0 48
+            default 0 if IDF_TARGET_ESP32
+            default 8
+
+        config ACCRA_CAN_TX_GPIO
+            int "CAN TX GPIO (transceiver D)"
+            range 0 48
+            default 21 if IDF_TARGET_ESP32
+            default 9
+
+        config ACCRA_CAN_RX_GPIO
+            int "CAN RX GPIO (transceiver R)"
+            range 0 48
+            default 22 if IDF_TARGET_ESP32
+            default 10
+    endmenu
+
+    menu "Wi-Fi"
+        config ACCRA_WIFI_SSID
+            string "SSID"
+            default ""
+            help
+                Wi-Fi network to join. Set it in sdkconfig.defaults.local
+                (not committed) or with idf.py menuconfig.
+
+        config ACCRA_WIFI_PASSWORD
+            string "Password"
+            default ""
+
+        config ACCRA_WIFI_NICKNAME
+            hex "Nickname for CLASS1.PROTOCOL register access over Wi-Fi"
+            range 0x00 0xfe
+            default 0x10
+            help
+                A Level II node has no nickname discovery. CLASS1.PROTOCOL
+                register read/write events for this nickname are answered.
+                The nickname can be changed in the standard registers.
+    endmenu
+
+    menu "VSCP link protocol (TCP/IP)"
+        config ACCRA_LINK_ENABLE
+            bool "Enable the VSCP link protocol server"
+            default y
+
+        config ACCRA_LINK_PORT
+            int "Port"
+            default 9598
+            depends on ACCRA_LINK_ENABLE
+
+        config ACCRA_LINK_MAX_CLIENTS
+            int "Max number of clients at the same time"
+            range 1 8
+            default 3
+            depends on ACCRA_LINK_ENABLE
+
+        config ACCRA_LINK_USER
+            string "User"
+            default "vscp"
+            depends on ACCRA_LINK_ENABLE
+
+        config ACCRA_LINK_PASSWORD
+            string "Password"
+            default "secret"
+            depends on ACCRA_LINK_ENABLE
+    endmenu
+
+    menu "UDP"
+        config ACCRA_UDP_ENABLE
+            bool "Send and receive VSCP frames over UDP"
+            default y
+
+        config ACCRA_UDP_PORT
+            int "Port (local and remote)"
+            default 33333
+            depends on ACCRA_UDP_ENABLE
+
+        config ACCRA_UDP_REMOTE_HOST
+            string "Send to (IPv4 address)"
+            default "255.255.255.255"
+            depends on ACCRA_UDP_ENABLE
+            help
+                Events from the node are sent here. The default is the broadcast
+                address, so every host on the local network gets them.
+    endmenu
+
+    menu "Multicast"
+        config ACCRA_MULTICAST_ENABLE
+            bool "Send and receive VSCP frames on the VSCP multicast group"
+            default y
+
+        config ACCRA_MULTICAST_GROUP
+            string "Group"
+            default "224.0.23.158"
+            depends on ACCRA_MULTICAST_ENABLE
+
+        config ACCRA_MULTICAST_PORT
+            int "Port"
+            default 44444
+            depends on ACCRA_MULTICAST_ENABLE
+
+        config ACCRA_MULTICAST_TTL
+            int "TTL"
+            range 1 255
+            default 1
+            depends on ACCRA_MULTICAST_ENABLE
+    endmenu
+
+    menu "MQTT"
+        config ACCRA_MQTT_ENABLE
+            bool "Publish and receive VSCP JSON events over MQTT"
+            default n
+
+        config ACCRA_MQTT_URI
+            string "Broker URI"
+            default "mqtt://192.168.1.9:1883"
+            depends on ACCRA_MQTT_ENABLE
+
+        config ACCRA_MQTT_USER
+            string "User"
+            default ""
+            depends on ACCRA_MQTT_ENABLE
+
+        config ACCRA_MQTT_PASSWORD
+            string "Password"
+            default ""
+            depends on ACCRA_MQTT_ENABLE
+
+        config ACCRA_MQTT_PUBLISH_TOPIC
+            string "Publish topic"
+            default "vscp/{guid}/{class}/{type}"
+            depends on ACCRA_MQTT_ENABLE
+            help
+                Topic for events from the node. {guid}, {class} and {type} are
+                replaced by the node GUID (FF:FF:...) and the event class and type.
+
+        config ACCRA_MQTT_SUBSCRIBE_TOPIC
+            string "Subscribe topic"
+            default "vscp/{guid}/in"
+            depends on ACCRA_MQTT_ENABLE
+            help
+                Events (VSCP JSON) published here are handled by the node.
+                {guid} is replaced by the node GUID.
+    endmenu
+
+
+    menu "Time"
+        config ACCRA_SNTP_ENABLE
+            bool "Get the time with SNTP (Wi-Fi, event timestamps)"
+            default y
+
+        config ACCRA_SNTP_SERVER
+            string "SNTP server"
+            default "pool.ntp.org"
+            depends on ACCRA_SNTP_ENABLE
+    endmenu
+
+endmenu

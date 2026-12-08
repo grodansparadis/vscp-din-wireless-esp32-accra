@@ -7,6 +7,9 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+- ESP32 firmware (ESP-IDF 6) for the Accra counter module, with CAN (CAN4VSCP, Level I) or Wi-Fi (Level II: link protocol, UDP, multicast, MQTT) as transport. Same registers, events and decision matrix as the CAN4VSCP Accra, plus transport, debounce and counter save registers (page 0, 98-100)
+- MDF accra_esp32_1.xml
+- User manual in docs (docsify)
 - esp32 project removed, only C3 now (ade1d02)
 - Removed backups from repository (afc2470)
 - Closed open ground plane (5764e73)
