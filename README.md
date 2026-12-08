@@ -1,5 +1,7 @@
 # vscp-din-wireless-esp32-accra
 
+[![Build](https://github.com/grodansparadis/vscp-din-wireless-esp32-accra/actions/workflows/build.yml/badge.svg)](https://github.com/grodansparadis/vscp-din-wireless-esp32-accra/actions/workflows/build.yml)
+
 Version 2 of the Accra counter module: the [CAN4VSCP Accra](https://github.com/grodansparadis/can4vscp-accra) on an ESP32-C3, with CAN **or** Wi-Fi.
 
 Accra counts pulses on four channels and measures their frequency. Each channel has a 32-bit up/down counter with reload, counter and frequency alarms with hysteresis, and a linear calculation (`y = k * x + m`) that turns pulses into real measurements, for example kWh from an energy meter. It has the same registers, events and decision matrix as the CAN4VSCP Accra.
