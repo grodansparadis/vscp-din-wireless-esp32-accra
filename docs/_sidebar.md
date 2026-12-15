@@ -12,3 +12,5 @@
 * [Recipes](./recipes.md)
 * [FAQ](./faq.md)
 * [Document history](./history.md)
+* [Whole manual (print)](print.md)
+* [Manual as PDF](https://github.com/grodansparadis/vscp-din-wireless-esp32-accra/releases/download/docs-latest/vscp-din-wireless-esp32-accra.pdf)
